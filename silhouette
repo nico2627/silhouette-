@@ -1,0 +1,56 @@
+# K-Means Clustering on Iris Dataset using Silhouette Analysis
+
+from sklearn.datasets import load_iris
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Load Iris dataset
+iris = load_iris()
+X = iris.data
+feature_names = iris.feature_names
+
+# Convert to DataFrame
+df = pd.DataFrame(X, columns=feature_names)
+
+# ----- Silhouette Analysis to find optimal clusters -----
+silhouette_scores = []
+K = range(2, 10)
+
+for k in K:
+    kmeans = KMeans(n_clusters=k, random_state=42, n_init=10)
+    labels = kmeans.fit_predict(X)
+    score = silhouette_score(X, labels)
+    silhouette_scores.append(score)
+
+# Plot Silhouette Scores
+plt.figure()
+plt.plot(K, silhouette_scores, marker='o')
+plt.xlabel("Number of Clusters")
+plt.ylabel("Silhouette Score")
+plt.title("Silhouette Analysis for Optimal Clusters")
+plt.show()
+
+# Find optimal cluster number
+optimal_k = K[silhouette_scores.index(max(silhouette_scores))]
+print("Optimal number of clusters:", optimal_k)
+
+# ----- Apply K-Means with optimal clusters -----
+kmeans = KMeans(n_clusters=optimal_k, random_state=42, n_init=10)
+clusters = kmeans.fit_predict(X)
+
+# Add cluster labels
+df['Cluster'] = clusters
+
+# ----- Visualization (first two features) -----
+plt.figure()
+plt.scatter(X[:,0], X[:,1], c=clusters)
+plt.xlabel(feature_names[0])
+plt.ylabel(feature_names[1])
+plt.title("K-Means Clustering on Iris Dataset")
+plt.show()
+
+# ----- Cluster Characteristics -----
+print("\nCluster Characteristics (Mean Values):")
+print(df.groupby('Cluster').mean())
